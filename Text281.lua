@@ -2,8 +2,12 @@ local RunService = game:GetService("RunService")
 local Players = game:GetService("Players")
 local player = Players.LocalPlayer
 
+-- Espera a que el Character y HRP estén listos
 local char = player.Character or player.CharacterAdded:Wait()
 local HRP = char:WaitForChild("HumanoidRootPart")
+
+-- Espera un poquito más para estabilizar física (solo para loadstring)
+repeat task.wait() until HRP.Parent
 
 -- Fuerza inicial (ya existente)
 _G.TouchFlingForce = _G.TouchFlingForce or 10000
@@ -12,13 +16,11 @@ _G.TouchFlingForce = _G.TouchFlingForce or 10000
 -- TOGGLE TOUCH FLING
 -- ======================
 if _G.TOUCH_FLING_ACTIVE then
-    -- 🔴 Desactivar
     _G.TOUCH_FLING_ACTIVE = false
     print("TOUCH FLING: OFF")
     return
 end
 
--- 🟢 Activar
 _G.TOUCH_FLING_ACTIVE = true
 print("TOUCH FLING: ON")
 
@@ -30,13 +32,13 @@ task.spawn(function()
         local vel = HRP.Velocity
         local force = _G.TouchFlingForce
 
-        -- Aplica el fling solo si está activo
+        -- Aplica el fling potente
         HRP.Velocity = vel * force + Vector3.new(0, force, 0)
         RunService.RenderStepped:Wait()
         HRP.Velocity = vel
         RunService.Stepped:Wait()
         HRP.Velocity = vel + Vector3.new(0, 0.1, 0)
 
-        task.wait() -- evita bloquear el hilo
+        task.wait()
     end
 end)
